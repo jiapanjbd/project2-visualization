@@ -1,24 +1,5 @@
 # Project 2 · Classifier visualization
 
-## 中文导读（学生补充）
-
-本项目用 Matplotlib 把 Iris 数据集上训练好的分类器「如何做决策」画出来：二维决策区域与类别概率、三维决策平面与概率探针，另含一个自选扩展（训练过程回放）。
-
-**语言说明**：课程讲义、变量名与命令行工具为英文；考虑到上课与面试均使用中文，本项目的**代码注释、文档字符串、报告正文以及下方「学生实现说明」全部使用中文**。图片内的坐标轴、标题、图例仍保留英文——Matplotlib 默认字体不含中文字形，写中文会显示成方块，且英文术语与讲义、报告一致。
-
-**复现只需三条命令**（在项目根目录的终端执行）：
-
-```bash
-python -m pip install -r requirements.txt   # 首次运行需安装依赖
-python main.py --completed                  # 生成 6 张核心图
-python run_extension.py                     # 生成 Task 4 扩展图与动画
-```
-
-成功时打印 `Unfinished plotting calls: 0`，全部图片输出到 `outputs/`（8 个文件）。详细说明见下方「学生实现说明」。
-
-下方英文部分为**课程压缩包自带的原始说明**，保留未改动，便于与讲义逐条对照。
-
-
 Use Matplotlib to show what fitted classifiers predict on the Iris dataset. The supplied `main.py` prepares the data, fits the models and calls the plotting functions. Complete the four required functions in `tasks.py`, then add an explained extension of your choice.
 
 The four task links below open the original pages from the lecture. Iris is included with scikit-learn.
@@ -107,66 +88,37 @@ Assessment remains **code 30 + report 70**, with the agreed interview factor.
 
 ---
 
-## 学生实现说明（复现指南）
+## 实现说明
 
-以下内容为**学生完成的部分**。课程提供的 `main.py`、数据与讲义 PDF 均未改动；全部绘图代码集中在 `tasks.py`，自选扩展在 `run_extension.py`。
+四个必做函数写在 `tasks.py`，Task 4 的扩展在 `run_extension.py`。`main.py`、数据文件和讲义 PDF 都没有改动。
 
-### 文件一览
+### 复现
 
-| 文件 | 作用 |
-| --- | --- |
-| `tasks.py` | 四个必做绘图函数 + 可选的 `draw_frame` 钩子；包含统一的配色、字体、色标等视觉规范 |
-| `run_extension.py` | Task 4 扩展：回放 301 个已保存的 `(W, b)` 状态，输出静态图与 GIF 动画 |
-| `main.py` | 课程提供的数据/模型流水线，**请勿修改** |
-| `outputs/` | 全部生成图片（6 张核心图 + 2 个扩展输出） |
-| `requirements.txt` | 依赖：numpy、matplotlib、scikit-learn、Pillow |
-
-### 两条命令复现
-
-在项目根目录打开终端（PyCharm / VS Code 终端），选好项目解释器后执行：
+在项目根目录打开终端：
 
 ```bash
 python -m pip install -r requirements.txt
-python main.py --completed     # 六张核心图；仍有未实现函数时会以非零码退出
-python run_extension.py        # Task 4 扩展图 + 动画
+python main.py --completed
+python run_extension.py
 ```
 
-`main.py --completed` 会打印 `Unfinished plotting calls: 0`。两个脚本都使用 `Agg` 后端，无需图形窗口；所有图片以 160 dpi 保存。
+`main.py --completed` 打印 `Unfinished plotting calls: 0` 就表示六个绘图调用都完成了，8 个输出文件都在 `outputs/`。两个脚本都用 Agg 后端，不需要图形窗口，图片以 160 dpi 保存。
 
-### 输出清单
+### 输出文件
 
-| 文件 | 任务 | 内容 |
-| --- | --- | --- |
-| `logistic_regions.png` | #1 | 逻辑回归决策区域 + 实测花朵 |
-| `logistic_probabilities.png` | #1 | 三类别概率面板（逻辑回归） |
-| `forest_regions.png` | #1 | 随机森林决策区域 + 实测花朵 |
-| `forest_probabilities.png` | #1 | 三类别概率面板（随机森林） |
-| `boundary_3d.png` | #2 | 二分类样本与 `P(virginica) = 0.5` 决策平面 |
-| `probability_3d.png` | #3 | 按 `P(virginica)` 着色的三维探针网格 |
-| `learning_replay.png` | #4 | **扩展**：四个训练快照 + 准确率曲线 |
-| `learning_replay.gif` | #4 | **扩展**：51 帧学习过程动画 |
+| 文件 | 内容 |
+| --- | --- |
+| `logistic_regions.png`、`forest_regions.png` | Task 1：逻辑回归与随机森林的决策区域 |
+| `logistic_probabilities.png`、`forest_probabilities.png` | Task 1：三个类别的概率面板，共用 0–1 色标 |
+| `boundary_3d.png` | Task 2：`P(virginica) = 0.5` 的决策平面与观测样本 |
+| `probability_3d.png` | Task 3：按 `P(virginica)` 着色的三维探针网格 |
+| `learning_replay.png` | Task 4：四个训练快照与准确率曲线 |
+| `learning_replay.gif` | Task 4：51 帧动画 |
 
-### 统一的视觉规范
+二维图的背景来自合成探针点：在坐标平面上取 160×120 个假想位置，交给模型预测后铺成颜色；散点才是实测花朵。三条坐标轴的单位都是 cm，蓝、琥珀、玫红分别对应 setosa、versicolor、virginica。概率图的虚线是 `P = 0.5`。
 
-- 蓝 / 琥珀 / 玫红 = 实测的 setosa / versicolor / virginica；同色系的浅色 = 模型预测的区域。
-- 所有概率图使用 `viridis` 且**固定 0–1 色标**，每个面板都有带标签的色条；虚线为 `P = 0.5` 等值线。
-- 坐标轴一律标注名称与 **cm 单位**（$x_2$ 萼宽、$x_3$ 瓣长、$x_4$ 瓣宽）。实测花朵用深色描边画在最上层，与背景颜色不一致的错分点一眼可见。
-- `probability_3d.png` 中的彩色点是**合成探针**（人为选定的模型输入，不是真花）；空心圆才是真实观测样本。
+### Task 4：训练状态回放
 
-### Task 4 扩展（学生贡献）
+`data/learning_states.npz` 里存了 301 个 epoch 的 `weights`（形状 `(2, 3)`）和 `biases`（形状 `(3,)`），对应标准化后的 `[花瓣长, 花瓣宽]`。`run_extension.py` 重建了和 `main.py` 一样的 `StandardScaler`（只在 105 个训练样本上 fit）与 160×120 网格，把每个状态的 `W, b` 代回 `s = X @ W + b` 再取 argmax 重画决策区域，没有重新训练模型。
 
-**问题**：在花朵与探针网格固定不变的前提下，随着 `W` 和 `b` 被逐步学习，预测区域如何变化？
-
-`data/learning_states.npz` 保存了 301 个状态：`weights[e]` 形状 `(2, 3)`，`biases[e]` 形状 `(3,)`。输入是标准化后的 `[瓣长, 瓣宽]`，因此 `run_extension.py` 重建了与 `main.py` **完全相同**的 `StandardScaler`（在 105 个训练样本上拟合）和 160×120 探针网格。对每个状态计算 `scaler.transform(grid) @ W + b` 后取 argmax，再调用 `draw_frame`。**全程不重新训练**，只是原样回放已保存的参数。
-
-`learning_replay.png` 上方是 epoch 0 / 15 / 60 / 300 的四个快照，下方是 `learning_history.csv` 的训练/验证准确率曲线（并标出泛化差距）；`learning_replay.gif` 为 51 帧均匀采样的动画。图中可见：早期状态的区域明显不合理，边界在 versicolor/virginica 重叠带扫过，最终验证准确率达到 41/45 = 91.1%。
-
-### 报告与面试要点
-
-- 划分：分层抽样 105 训练 / 45 验证，`random_state=42`；`StandardScaler` **仅在训练集上 fit**。
-- 验证准确率：逻辑回归 **41/45 = 91.1%**，随机森林 **43/45 = 95.6%**（同一批留出样本）。
-- 三维二分类模型用**全部 100 朵** versicolor/virginica 花朵、以原始 cm 单位拟合；二维对比在 **45 朵**留出花朵上评估。
-- 三分类模型 `classes_ = [0,1,2]`，二分类模型 `classes_ = [1,2]`，因此 `P(virginica)` 在二维是第 2 列、在三维是第 1 列；代码通过 `classes_` 定位列，不写死下标。
-- 打分 `s = w·x + b` 是线性的，所以 `s = 0`（即 `q = 0.5`）是一个**平面**；`boundary_3d.png` 把该平面精确裁剪到数据盒内。
-- 可讨论的重叠 / 错分：瓣长 4.8–5.2 cm、瓣宽 1.5–1.8 cm 附近 versicolor 与 virginica 相互重叠，若干花朵落在边界错误一侧；随机森林还在右下角（`x3 > 5`、`x4 < 0.7`）无样本处预测出虚假的 setosa 区域，是典型的外推伪影。
-- 报告自查：≤5 页；解释坐标轴 / 单位 / 颜色与评估设置；比较两个分类器及其图形；讨论一处重叠或错分；解释三维视图；**Task 4 贡献用红色高亮**。
+`learning_replay.png` 上面是 epoch 0、15、60、300 的四个快照，下面是 `learning_history.csv` 的训练/验证准确率曲线。可以看到早期边界明显不合理，之后逐渐移过 versicolor 与 virginica 的重叠带。这部分和 `run_extension.py` 是我的自选扩展，报告里单独用红字标出。
